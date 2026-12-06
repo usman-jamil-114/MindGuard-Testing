@@ -1,0 +1,33 @@
+{
+  "name": "@mindguard/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "prisma generate --no-hints",
+    "migrate": "prisma migrate dev",
+    "seed": "prisma db seed",
+    "studio": "prisma studio",
+    "typecheck": "tsc --noEmit",
+    "migrate:deploy": "prisma migrate deploy",
+    "inspect": "tsx scripts/inspect.ts",
+    "reset": "tsx scripts/reset.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@mindguard/shared": "workspace:*",
+    "@types/pg": "^8.15.0",
+    "better-auth": "1.7.17",
+    "dotenv": "^17.2.0",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,29 @@
+import { Badge } from "@/components/ui/badge";
+
+export function RiskBadge({ level }: { level: string }) {
+  const tone = level === "HIGH" ? "signal" : level === "MEDIUM" ? "warn" : "neutral";
+  return (
+    <Badge tone={tone} dot>
+      {level === "HIGH" ? "High risk" : level === "MEDIUM" ? "Medium risk" : level === "LOW" ? "Low risk" : "No risk"}
+    </Badge>
+  );
+}
+
+export function StatusBadge({ status }: { status: string }) {
+  const map: Record<string, ["signal" | "warn" | "ok" | "neutral", string]> = {
+    OPEN: ["signal", "Open"],
+    ACKNOWLEDGED: ["warn", "Acknowledged"],
+    RESOLVED: ["ok", "Resolved"],
+    FALSE_POSITIVE: ["neutral", "False positive"],
+  };
+  const [tone, label] = map[status] ?? ["neutral", status];
+  return <Badge tone={tone}>{label}</Badge>;
+}
+
+export function waited(from: Date, to: Date = new Date()) {
+  const m = Math.max(0, Math.round((+to - +from) / 60_000));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return `${h} h ${m % 60} min`;
+  return `${Math.floor(h / 24)} days`;
+}

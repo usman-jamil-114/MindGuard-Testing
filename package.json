@@ -1,0 +1,31 @@
+{
+  "name": "mindguard-fyp1",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@mindguard/web",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @mindguard/db run generate",
+    "db:migrate": "pnpm --filter @mindguard/db run migrate",
+    "db:deploy": "pnpm --filter @mindguard/db run migrate:deploy",
+    "db:seed": "pnpm --filter @mindguard/db run seed",
+    "db:studio": "pnpm --filter @mindguard/db run studio",
+    "env:check": "node scripts/check-env.mjs",
+    "db:setup": "pnpm db:generate && pnpm db:deploy && pnpm db:seed",
+    "db:inspect": "pnpm --filter @mindguard/db run inspect",
+    "db:reset": "pnpm --filter @mindguard/db run reset",
+    "eval:crisis": "pnpm --filter @mindguard/ai eval:crisis",
+    "memory:refresh": "pnpm --filter @mindguard/ai memory:refresh"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.10",
+    "typescript": "5.9.3",
+    "@types/node": "^22"
+  }
+}

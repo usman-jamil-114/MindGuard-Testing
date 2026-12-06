@@ -1,0 +1,29 @@
+{
+  "name": "@mindguard/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval:crisis": "tsx --env-file-if-exists=../../.env scripts/eval-crisis.ts",
+    "memory:refresh": "tsx --env-file-if-exists=../../.env scripts/refresh-memory.ts"
+  },
+  "dependencies": {
+    "@mindguard/db": "workspace:*",
+    "@mindguard/shared": "workspace:*",
+    "@langchain/langgraph": "^1.7.0",
+    "@langchain/openai": "^1.8.0",
+    "@langchain/core": "^1.3.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "^5.1.0",
+    "@types/node": "^22",
+    "tsx": "^4.23.15"
+  }
+}
