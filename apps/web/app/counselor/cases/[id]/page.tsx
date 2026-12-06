@@ -103,6 +103,18 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               </p>
             )}
           </Panel>
+
+          <Panel>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-body font-bold text-ink">Read the flagged conversations</h2>
+                <p className="mt-1 text-secondary text-ink-soft">All of this student&apos;s flagged conversations in full. Your view is recorded in the audit log.</p>
+              </div>
+              <Link href={`/counselor/cases/${c.id}/conversations`} className="shrink-0 font-semibold text-ok hover:underline">
+                Open
+              </Link>
+            </div>
+          </Panel>
         </div>
 
         <aside className="space-y-6">

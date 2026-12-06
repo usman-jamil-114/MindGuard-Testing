@@ -68,6 +68,42 @@ export async function caseDetail(campusId: string, id: string) {
   return { ...c, student: { id: c.student.id, name: c.student.name }, contact, summary: c.summary as unknown as CaseSummary, reg: registration(c.student.studentProfile), latestMood };
 }
 
+/**
+ * Every flagged conversation of the case's student (a case can have several), full transcript, oldest first.
+ * Limited to the counselor's campus. Includes student-deleted conversations because flagged ones stay readable.
+ */
+export async function flaggedConversations(campusId: string, caseId: string) {
+  const c = await prisma.case.findFirst({
+    where: { id: caseId, campusId },
+    select: { id: true, studentId: true, student: { select: { name: true } }, triggerMessage: { select: { conversationId: true } } },
+  });
+  if (!c) return null;
+  const convos = await prisma.conversation.findMany({
+    where: {
+      studentId: c.studentId,
+      OR: [
+        { riskFlagged: true },
+        { currentRisk: { in: ["MEDIUM", "HIGH"] } },
+        ...(c.triggerMessage ? [{ id: c.triggerMessage.conversationId }] : []),
+      ],
+    },
+    orderBy: { lastMessageAt: "desc" },
+    select: {
+      id: true, title: true, currentRisk: true, createdAt: true, lastMessageAt: true, deletedAt: true,
+      messages: { orderBy: { createdAt: "asc" }, select: { id: true, sender: true, content: true, riskLevel: true, createdAt: true } },
+    },
+  });
+  return {
+    caseId: c.id,
+    studentId: c.studentId,
+    studentName: c.student.name,
+    conversations: convos.map((v) => ({
+      ...v,
+      messages: v.messages.map((m) => ({ ...m, content: safeDecrypt(m.content) })),
+    })),
+  };
+}
+
 /** FR17-08 */
 export async function campusStats(campusId: string) {
   const since30 = new Date(Date.now() - 30 * 86_400_000);
