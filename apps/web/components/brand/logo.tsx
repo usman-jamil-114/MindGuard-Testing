@@ -1,3 +1,7 @@
+"use client";
+
+// Client component on purpose: the logo is placed twice on staff pages (sidebar + mobile header).
+// Each copy must run its own useId() so its gradient / clipPath ids are unique in the page.
 import { useId } from "react";
 import { cn } from "@/lib/shared/utils";
 
@@ -23,7 +27,7 @@ const FOLDS: Array<[number, number, number, number, number, number, number, numb
  * Default is the badge (rounded peach square). `bare` draws the brain alone, for use inside an existing container.
  */
 export function LogoMark({ size = 24, animate = false, bare = false, className }: { size?: number; animate?: boolean; bare?: boolean; className?: string }) {
-  const uid = useId().replace(/:/g, "");
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [bg, left, right, clipL, clipR] = ["bg", "l", "r", "cl", "cr"].map((k) => `${k}${uid}`);
   const mirror = (x: number) => 120 - x;
 
