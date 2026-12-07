@@ -9,6 +9,20 @@ export function modelConfig(env: NodeJS.ProcessEnv = process.env) {
 }
 
 /**
+ * Crisis check settings.
+ * CRISIS_PASSES: number of independent LLM assessments (1-3, default 3). Use 1 for free/rate-limited models.
+ * CRISIS_TIMEOUT_MS: timeout per assessment in ms (default 6000).
+ */
+export function crisisConfig(env: NodeJS.ProcessEnv = process.env) {
+  const passes = Math.round(Number(env.CRISIS_PASSES));
+  const timeout = Number(env.CRISIS_TIMEOUT_MS);
+  return {
+    passes: Number.isFinite(passes) && passes >= 1 ? Math.min(passes, 3) : 3,
+    timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 6_000,
+  };
+}
+
+/**
  * USD per 1M tokens, saved with every agent run. Defaults are gpt-4o-mini list prices
  * ($0.15 in / $0.60 out); set OPENAI_PRICE_IN / OPENAI_PRICE_OUT if you use another model.
  */
