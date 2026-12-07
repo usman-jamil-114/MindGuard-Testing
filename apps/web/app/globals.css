@@ -299,3 +299,21 @@ table {
   .mg-typing > span:nth-child(2) { animation-delay: 0.16s; }
   .mg-typing > span:nth-child(3) { animation-delay: 0.32s; }
 }
+
+/* Every clickable thing shows the hand cursor (Tailwind's reset leaves buttons on the arrow). */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"],
+summary,
+select,
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+input[type="submit"],
+a[href] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}

@@ -22,9 +22,10 @@ export default async function HelpPage() {
   return (
     <div className="min-h-dvh">
       <SiteHeader
+        hideHelp
         right={
           user?.role === "STUDENT" ? (
-            <Link href="/chat" className="inline-flex h-9 items-center rounded-full transition-colors duration-300 px-3 text-secondary font-semibold text-ink-soft hover:bg-surface-2">
+            <Link href="/chat" className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full transition-colors duration-300 px-3 text-secondary font-semibold text-ink-soft hover:bg-surface-2">
               Back to chat
             </Link>
           ) : undefined

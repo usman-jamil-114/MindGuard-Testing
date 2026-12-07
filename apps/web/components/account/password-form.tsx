@@ -50,7 +50,7 @@ export function PasswordForm() {
         </Field>
       </div>
       <FormError message={error} />
-      <Button type="submit" variant="secondary" disabled={pending}>
+      <Button type="submit" variant="secondary" loading={pending}>
         {t("changePassword")}
       </Button>
     </form>

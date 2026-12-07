@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@mindguard/db";
 import { EmergencyContactForm } from "@/components/account/emergency-contact-form";
 import { ReplyLanguageForm } from "@/components/account/reply-language-form";
+import { NameForm } from "@/components/account/name-form";
 import { PhoneForm } from "@/components/account/phone-form";
 import { safeDecrypt } from "@/lib/chat/queries";
 import { parseEmergencyContact } from "@/lib/auth/emergency-contact";
@@ -49,6 +50,14 @@ export default async function AccountPage() {
           </Row>
         </dl>
       </Panel>
+
+      <section className="mt-10">
+        <h2 className="mb-1 text-body font-bold text-ink">Your name</h2>
+        <p className="mb-3 text-secondary text-ink-soft">MindGuard uses the first word of it to greet you. A counselor sees your full name only while a case is open for you.</p>
+        <Panel>
+          <NameForm initial={user.name} />
+        </Panel>
+      </section>
 
       <section className="mt-10">
         <h2 className="mb-1 text-body font-bold text-ink">Reply language</h2>

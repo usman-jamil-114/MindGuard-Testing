@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ChatThread } from "@/components/chat/chat-thread";
-import { activeCaseState, bannerDismissCookie, lastRiskAt, getConversation, hasChatConsent, helplinesFor } from "@/lib/chat/queries";
+import { activeCaseCounselor, activeCaseState, bannerDismissCookie, lastRiskAt, getConversation, hasChatConsent, helplinesFor } from "@/lib/chat/queries";
 import { cookies } from "next/headers";
 import { requireRole } from "@/lib/auth/session";
 
@@ -13,8 +13,8 @@ export default async function ConversationPage({ params, searchParams }: { param
   const [{ id }, { q }] = await Promise.all([params, searchParams]);
   const convo = await getConversation(user.id, id);
   if (!convo) notFound();
-  const [caseState, consentOk, riskAt, jar] = await Promise.all([activeCaseState(user.id), hasChatConsent(user.id), lastRiskAt(user.id), cookies()]);
-  const helplines = riskAt ? await helplinesFor(user.campusId) : [];
+  const [caseState, counselor, consentOk, riskAt, jar] = await Promise.all([activeCaseState(user.id), activeCaseCounselor(user.id), hasChatConsent(user.id), lastRiskAt(user.id), cookies()]);
+  const helplines = riskAt || caseState !== "NONE" ? await helplinesFor(user.campusId) : [];
   const dismissedAt = Number(jar.get(bannerDismissCookie(user.id))?.value) || null;
 
   return (
@@ -26,7 +26,9 @@ export default async function ConversationPage({ params, searchParams }: { param
       userId={user.id}
       initialLastRiskAt={riskAt}
       initialDismissedAt={dismissedAt}
+      initialFlagged={convo.flagged}
       initialCaseState={caseState}
+      initialCounselor={counselor}
       initialHelplines={helplines}
       consentOk={consentOk}
       initialQuery={q}

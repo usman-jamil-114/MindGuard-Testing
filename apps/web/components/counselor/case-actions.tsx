@@ -32,7 +32,7 @@ export function CaseActions({ caseId, status }: { caseId: string; status: string
         <div>
           <Button
             block
-            disabled={pending}
+            loading={pending}
             onClick={() =>
               start(async () => {
                 const r = await acknowledgeCase(caseId);
@@ -61,10 +61,10 @@ export function CaseActions({ caseId, status }: { caseId: string; status: string
         />
         <FormError message={state.ok ? null : state.error} />
         <div className="flex gap-2">
-          <Button name="outcome" value="resolved" variant="secondary" size="sm" disabled={closing} className="flex-1">
+          <Button name="outcome" value="resolved" variant="secondary" size="sm" loading={closing} className="flex-1">
             Resolve case
           </Button>
-          <Button name="outcome" value="false_positive" variant="ghost" size="sm" disabled={closing}>
+          <Button name="outcome" value="false_positive" variant="ghost" size="sm" loading={closing}>
             False positive
           </Button>
         </div>

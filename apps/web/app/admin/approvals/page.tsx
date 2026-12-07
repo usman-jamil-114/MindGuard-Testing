@@ -1,6 +1,6 @@
 import { prisma } from "@mindguard/db";
 import { initials } from "@/components/shell/user-chip";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { PageHeader, Panel } from "@/components/ui/page-header";
 import { decideCounselor } from "@/lib/admin/approval-actions";
 
@@ -41,12 +41,12 @@ export default async function ApprovalsPage() {
                 </div>
                 <form action={decideCounselor} className="flex gap-2">
                   <input type="hidden" name="userId" value={c.id} />
-                  <Button name="decision" value="reject" variant="secondary" size="sm">
+                  <SubmitButton name="decision" value="reject" variant="secondary" size="sm">
                     Reject
-                  </Button>
-                  <Button name="decision" value="approve" size="sm">
+                  </SubmitButton>
+                  <SubmitButton name="decision" value="approve" size="sm">
                     Approve
-                  </Button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

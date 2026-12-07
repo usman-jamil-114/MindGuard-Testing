@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand/logo";
 
 /** Header for public pages (landing, auth, help). */
-export async function SiteHeader({ right, className = "" }: { right?: React.ReactNode; className?: string }) {
+export async function SiteHeader({ right, className = "", hideHelp = false }: { right?: React.ReactNode; className?: string; hideHelp?: boolean }) {
   const tc = await getTranslations("common");
   return (
     <header className={`relative z-30 ${className}`}>
@@ -13,6 +13,7 @@ export async function SiteHeader({ right, className = "" }: { right?: React.Reac
           <Logo />
         </Link>
         <nav className="flex min-w-0 items-center gap-0.5 sm:gap-2">
+          {!hideHelp && (
           <Link
             href="/help"
             className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-secondary sm:px-3 font-semibold text-signal transition-colors hover:bg-signal-soft"
@@ -20,6 +21,7 @@ export async function SiteHeader({ right, className = "" }: { right?: React.Reac
             <LifeBuoy size={16} aria-hidden />
             <span className="whitespace-nowrap">{tc("getHelp")}</span>
           </Link>
+          )}
           {right}
         </nav>
       </div>

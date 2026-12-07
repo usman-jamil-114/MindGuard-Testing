@@ -34,7 +34,6 @@ function PillLink({ href, tone, dot, children }: { href: string; tone: string; d
 function Phone({ src, ratio = "aspect-[359/690]", className }: { src: string; ratio?: string; className?: string }) {
   return (
     <div className={cn("relative mx-auto w-[min(100%,290px)] rounded-[2.4rem] bg-brand p-[9px]", SOFT, className)}>
-      <span aria-hidden className="absolute start-1/2 top-[15px] z-10 h-[7px] w-16 -translate-x-1/2 rounded-full bg-brand" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" width={359} height={777} loading="lazy" decoding="async" className={cn("w-full rounded-[1.8rem] bg-paper object-cover object-top", ratio)} />
     </div>

@@ -9,6 +9,17 @@ export function modelConfig(env: NodeJS.ProcessEnv = process.env) {
 }
 
 /**
+ * Output token caps. OpenRouter reserves credit for the largest possible answer of every request that is in flight, and
+ * the agents run side by side, so with no cap a small balance gets "402 ... exceed your available credits".
+ * LLM_MAX_TOKENS: structured agents (crisis, mood). LLM_MAX_TOKENS_CHAT: the reply. Reasoning models (gpt-oss) spend
+ * part of the cap on thinking, so keep these generous enough.
+ */
+export function tokenLimits(env: NodeJS.ProcessEnv = process.env) {
+  const n = (v: string | undefined, d: number) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.round(Number(v)) : d);
+  return { structured: n(env.LLM_MAX_TOKENS, 1500), chat: n(env.LLM_MAX_TOKENS_CHAT, 1000) };
+}
+
+/**
  * Crisis check settings.
  * CRISIS_PASSES: number of independent LLM assessments (1-3, default 3). Use 1 for free/rate-limited models.
  * CRISIS_TIMEOUT_MS: timeout per assessment in ms (default 6000).

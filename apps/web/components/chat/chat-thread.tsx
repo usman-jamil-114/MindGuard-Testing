@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, LoaderCircle } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
-import type { CaseState, ChatMessage, Helpline } from "@/lib/chat/queries";
+import type { CaseCounselor, CaseState, ChatMessage, Helpline } from "@/lib/chat/queries";
 import { cn } from "@/lib/shared/utils";
 import { CrisisBanner } from "./crisis-banner";
 
@@ -18,7 +18,10 @@ interface Props {
   initialLastRiskAt: number | null;
   /** When the student closed the banner (ms), from the cookie. */
   initialDismissedAt: number | null;
+  /** This conversation holds a medium or high risk message (the red dot by its title). */
+  initialFlagged: boolean;
   initialCaseState: CaseState;
+  initialCounselor: CaseCounselor | null;
   initialHelplines: Helpline[];
   consentOk: boolean;
   initialQuery?: string;
@@ -45,13 +48,20 @@ export function ChatThread(props: Props) {
   // The banner shows while there is a recent medium/high risk message, until the student closes it.
   // A new medium/high message after that brings it back.
   const flagged = lastRiskAt !== null;
-  const bannerVisible = flagged && !(dismissedAt !== null && dismissedAt >= lastRiskAt);
+  const [convoFlagged, setConvoFlagged] = useState(props.initialFlagged);
   const closeBanner = useCallback(() => {
     const now = Date.now();
     setDismissedAt(now);
     document.cookie = `mg_cd_${props.userId}=${now}; path=/; max-age=${7 * 86400}; samesite=lax`;
   }, [props.userId]);
   const [caseState, setCaseState] = useState<CaseState>(props.initialCaseState);
+  const [counselor, setCounselor] = useState<CaseCounselor | null>(props.initialCounselor);
+  // The server refreshes after every message and when a chat opens; follow what it says about the case.
+  useEffect(() => {
+    setCaseState(props.initialCaseState);
+    setCounselor(props.initialCounselor);
+  }, [props.initialCaseState, props.initialCounselor]);
+  const bannerVisible = (flagged || caseState !== "NONE") && !(dismissedAt !== null && dismissedAt >= (lastRiskAt ?? 0));
   const [helplines, setHelplines] = useState<Helpline[]>(props.initialHelplines);
   const [streaming, setStreaming] = useState(false);
   const [draft, setDraft] = useState("");
@@ -133,7 +143,10 @@ export function ChatThread(props: Props) {
             const ev = JSON.parse(line) as Event;
             if (ev.t === "meta") {
               if (props.conversationId === "new") createdId.current = ev.conversationId;
-              if (ev.risk === "MEDIUM" || ev.risk === "HIGH") setLastRiskAt(Date.now());
+              if (ev.risk === "MEDIUM" || ev.risk === "HIGH") {
+                setLastRiskAt(Date.now());
+                setConvoFlagged(true);
+              }
               if (ev.helplines.length) setHelplines(ev.helplines);
               setCaseState(ev.caseState);
             } else if (ev.t === "delta") {
@@ -194,10 +207,10 @@ export function ChatThread(props: Props) {
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-paper px-5">
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap! text-h3 text-ink">{props.title}</h1>
-        {flagged && <span className="h-2 w-2 shrink-0 rounded-full bg-signal" aria-label="Flagged" />}
+        {convoFlagged && <span className="h-2 w-2 shrink-0 rounded-full bg-signal" aria-label="Flagged" />}
       </header>
 
-      {bannerVisible && <CrisisBanner helplines={helplines} caseState={caseState} onClose={closeBanner} />}
+      {bannerVisible && <CrisisBanner helplines={helplines} caseState={caseState} counselor={counselor} onClose={closeBanner} />}
 
       <div
         ref={scrollRef}
@@ -287,7 +300,7 @@ export function ChatThread(props: Props) {
             aria-label={t("send")}
             className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full bg-marigold text-ink-soft transition-[opacity,transform] active:scale-95 disabled:opacity-30")}
           >
-            <ArrowUp size={18} aria-hidden />
+            {streaming ? <LoaderCircle size={18} aria-hidden className="animate-spin" /> : <ArrowUp size={18} aria-hidden />}
           </button>
         </form>
         <p className="mx-auto mt-2 max-w-5xl text-center text-caption text-ink-faint">{tc("aiNotice")}</p>

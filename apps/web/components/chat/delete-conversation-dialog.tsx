@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
@@ -69,6 +70,7 @@ export function DeleteConversationDialog({
               onClick={onConfirm}
               className="inline-flex h-11 items-center justify-center rounded-full bg-signal px-5 text-secondary font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
+              {pending && <LoaderCircle size={16} aria-hidden className="me-2 animate-spin" />}
               {pending ? t("deleting") : t("deleteConversation")}
             </button>
           </div>

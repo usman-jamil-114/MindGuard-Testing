@@ -2,7 +2,7 @@ import { prisma } from "@mindguard/db";
 import { ActionForm } from "@/components/admin/action-form";
 import { HelplineRow } from "@/components/admin/helpline-row";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { PageHeader, Panel } from "@/components/ui/page-header";
 import { addCounselorAsHelpline, createHelpline } from "@/lib/admin/helpline-actions";
@@ -62,9 +62,9 @@ export default async function HelplinesPage() {
                       </Badge>
                     ) : (
                       <form action={addCounselorAsHelpline.bind(null, c.id)}>
-                        <Button size="sm" disabled={!phone} title={!phone ? "The counselor needs a phone number first" : undefined}>
+                        <SubmitButton size="sm" disabled={!phone} title={!phone ? "The counselor needs a phone number first" : undefined}>
                           Add as helpline
-                        </Button>
+                        </SubmitButton>
                       </form>
                     )}
                   </li>

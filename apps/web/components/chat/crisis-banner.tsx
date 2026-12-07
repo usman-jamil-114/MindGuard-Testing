@@ -1,43 +1,86 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Phone, ShieldCheck, X } from "lucide-react";
-import type { CaseState, Helpline } from "@/lib/chat/queries";
+import { LifeBuoy, Mail, Phone, ShieldCheck, X } from "lucide-react";
+import type { CaseCounselor, CaseState, Helpline } from "@/lib/chat/queries";
 
-/** FR09-02 (helplines while risk is medium/high), FR08-11 (case status), FR05-05 (who can see). */
-export function CrisisBanner({ helplines, caseState, onClose }: { helplines: Helpline[]; caseState: CaseState; onClose: () => void }) {
+/**
+ * FR09-02 (helplines and a link to the Help page while support is active), FR09-03 (can be closed),
+ * FR08-11 (case status), FR08-12 (the counselor handling the case), FR05-05 (who can see the conversation).
+ */
+export function CrisisBanner({
+  helplines,
+  caseState,
+  counselor,
+  onClose,
+}: {
+  helplines: Helpline[];
+  caseState: CaseState;
+  counselor: CaseCounselor | null;
+  onClose: () => void;
+}) {
   const t = useTranslations("chat");
+  const handled = caseState === "ACKNOWLEDGED" && counselor;
   return (
     <div role="region" aria-label={t("bannerTitle")} className="relative mx-4 mt-3 rounded-[var(--radius-panel)] border border-signal/40 bg-signal-soft px-5 py-4">
       <button
         type="button"
         onClick={onClose}
         aria-label="Close this notice"
-        className="absolute end-2 top-2 grid h-9 w-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-white/60 hover:text-ink"
+        className="absolute end-2 top-2 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-ink-soft transition-colors hover:bg-white/60 hover:text-ink"
       >
         <X size={18} aria-hidden />
       </button>
       <div className="mx-auto max-w-5xl pe-8">
         <p className="text-secondary font-bold text-signal">{t("bannerTitle")}</p>
-        {helplines.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-secondary text-ink">{t("bannerBody")}</span>
-            {helplines.map((h) => (
-              <a key={h.id} href={`tel:${h.phone}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-signal px-3.5 text-secondary font-bold text-white transition-colors hover:bg-signal/90">
-                <Phone size={14} aria-hidden />
-                {h.phone}
-                <span className="font-medium opacity-85">{h.title.replace(/\s*\(.*\)$/, "")}</span>
+
+        {handled ? (
+          <div className="mt-2">
+            <p className="flex items-center gap-1.5 text-secondary font-semibold text-ink">
+              <ShieldCheck size={16} className="shrink-0 text-green-ink" aria-hidden />
+              {t("caseAckNamed", { name: counselor.name })}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {counselor.phone && (
+                <a href={`tel:${counselor.phone}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-signal px-3.5 text-secondary font-bold text-white transition-colors hover:bg-signal/90">
+                  <Phone size={14} aria-hidden />
+                  {counselor.phone}
+                </a>
+              )}
+              <a href={`mailto:${counselor.email}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-signal/40 bg-white px-3.5 text-secondary font-semibold text-ink transition-colors hover:bg-white/70">
+                <Mail size={14} aria-hidden />
+                {counselor.email}
               </a>
-            ))}
+              {!counselor.phone && <span className="text-caption text-ink-soft">{t("counselorNoPhone")}</span>}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-2">
+            {caseState !== "NONE" && (
+              <p className="flex items-center gap-1.5 text-secondary font-semibold text-ink">
+                <ShieldCheck size={16} className="shrink-0 text-green-ink" aria-hidden />
+                {t("caseOpen")}
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-secondary text-ink">{t("bannerBody")}</span>
+              {helplines.map((h) => (
+                <a key={h.id} href={`tel:${h.phone}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-signal px-3.5 text-secondary font-bold text-white transition-colors hover:bg-signal/90">
+                  <Phone size={14} aria-hidden />
+                  {h.phone}
+                  <span className="font-medium opacity-85">{h.title.replace(/\s*\(.*\)$/, "")}</span>
+                </a>
+              ))}
+              <Link href="/help" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-signal/40 bg-white px-3.5 text-secondary font-semibold text-signal transition-colors hover:bg-white/70">
+                <LifeBuoy size={14} aria-hidden />
+                {t("getHelpNow")}
+              </Link>
+            </div>
           </div>
         )}
-        {caseState !== "NONE" && (
-          <p className="mt-2 flex items-center gap-1.5 text-secondary font-semibold text-ink">
-            <ShieldCheck size={16} className="text-green-ink" aria-hidden />
-            {caseState === "ACKNOWLEDGED" ? t("caseAck") : t("caseOpen")}
-          </p>
-        )}
-        <p className="mt-1.5 text-caption text-ink-soft">{t("whoCanSee")}</p>
+
+        <p className="mt-2 text-caption text-ink-soft">{t("whoCanSee")}</p>
       </div>
     </div>
   );

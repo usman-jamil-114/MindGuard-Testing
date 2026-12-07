@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { setReplyLanguage } from "@/lib/shared/locale-actions";
 import { cn } from "@/lib/shared/utils";
@@ -39,10 +40,11 @@ export function ReplyLanguageForm({ initial }: { initial: "EN" | "ROMAN_UR" }) {
             disabled={pending}
             onClick={() => choose(o.value)}
             className={cn(
-              "h-11 rounded-[var(--radius-control)] border px-4 text-secondary font-semibold transition-colors disabled:opacity-60",
+              "inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border px-4 text-secondary font-semibold transition-colors disabled:opacity-60",
               value === o.value ? "border-marigold bg-marigold-soft text-ink" : "border-line-strong bg-surface text-ink-soft hover:bg-surface-2",
             )}
           >
+            {pending && value === o.value && <LoaderCircle size={16} aria-hidden className="animate-spin" />}
             {o.label}
           </button>
         ))}

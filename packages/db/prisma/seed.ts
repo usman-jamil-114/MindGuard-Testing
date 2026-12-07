@@ -86,7 +86,7 @@ async function main() {
       title: "Cultural guide (Pakistani university students)",
       body:
         "Students may describe distress through family pressure, exams, CGPA, hostel life, finances or marriage expectations. " +
-        "Many mix English with Urdu or Roman Urdu. Respect faith-based coping when the student brings it up. " +
+        "Many mix English with Roman Urdu. Respect faith-based coping when the student brings it up. " +
         "Avoid stigmatising words such as 'pagal'. Never suggest the student is weak or ungrateful.",
       phone: null,
       sortOrder: 0,

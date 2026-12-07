@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma, type AgentName } from "@mindguard/db";
 import { ActionForm, Textarea } from "@/components/admin/action-form";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Field, Input } from "@/components/ui/field";
 import { PageHeader, Panel } from "@/components/ui/page-header";
 import { activatePrompt, createPromptVersion } from "@/lib/admin/prompt-actions";
@@ -74,9 +74,9 @@ export default async function PromptsPage({ searchParams }: { searchParams: Prom
                     </Badge>
                   ) : (
                     <form action={activatePrompt.bind(null, v.id)}>
-                      <Button size="sm" variant="secondary">
+                      <SubmitButton size="sm" variant="secondary">
                         Activate
-                      </Button>
+                      </SubmitButton>
                     </form>
                   )}
                 </div>

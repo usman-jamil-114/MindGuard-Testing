@@ -28,7 +28,7 @@ export function OnCallForm({ phone, onCall }: { phone: string; onCall: boolean }
         </span>
       </label>
       <FormError message={state.ok ? null : state.error} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" loading={pending}>
         Save
       </Button>
     </form>

@@ -1,6 +1,6 @@
 import { prisma } from "@mindguard/db";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { PageHeader, Panel } from "@/components/ui/page-header";
 import { setOnCallByAdmin } from "@/lib/admin/on-call-actions";
 import { requireRole } from "@/lib/auth/session";
@@ -51,9 +51,9 @@ export default async function OnCallPage() {
                         <td className="px-3 py-3">{p?.isOnCall ? <Badge tone="ok">On call</Badge> : <Badge>Off</Badge>}</td>
                         <td className="px-5 py-3 text-end">
                           <form action={setOnCallByAdmin.bind(null, u.id, !p?.isOnCall)}>
-                            <Button size="sm" variant={p?.isOnCall ? "secondary" : "primary"} disabled={!p?.isOnCall && !p?.phone} title={!p?.phone ? "Needs a phone number first" : undefined}>
+                            <SubmitButton size="sm" variant={p?.isOnCall ? "secondary" : "primary"} disabled={!p?.isOnCall && !p?.phone} title={!p?.phone ? "Needs a phone number first" : undefined}>
                               {p?.isOnCall ? "Take off call" : "Put on call"}
-                            </Button>
+                            </SubmitButton>
                           </form>
                         </td>
                       </tr>

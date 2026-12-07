@@ -91,9 +91,9 @@ export function ResponsiveShell({
       />
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className={cn("sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4", bp.mobileOnly)}>
+        <header className={cn("sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-3 min-[400px]:gap-3 min-[400px]:px-4", bp.mobileOnly)}>
           {brand}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 min-[400px]:gap-2">
             {mobileActions}
             <button
               type="button"

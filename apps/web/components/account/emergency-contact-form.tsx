@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, useTransition } from "react";
 import { saveEmergencyContact } from "@/lib/auth/profile-actions";
 
@@ -42,9 +43,9 @@ export function EmergencyContactForm({ initial }: { initial: Contact }) {
         <input className={`${input} mt-1 font-normal`} type="tel" value={value.phone} onChange={set("phone")} placeholder="+923001234567" autoComplete="off" />
       </label>
       <div className="flex items-center gap-3 sm:col-span-2">
-        <button type="submit" disabled={pending} className="h-11 rounded-[var(--radius-control)] bg-marigold px-4 text-secondary font-semibold text-ink-soft disabled:opacity-50">
+        <Button type="submit" loading={pending}>
           Save
-        </button>
+        </Button>
         {message && (
           <p role="status" className="text-caption text-ink-soft">
             {message}

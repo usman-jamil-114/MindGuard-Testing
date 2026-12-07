@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LoaderCircle, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
@@ -29,7 +29,7 @@ export function LogoutButton({ compact = false }: { compact?: boolean }) {
         compact ? "h-9 w-9 justify-center" : "h-9 px-3",
       )}
     >
-      <LogOut size={16} aria-hidden />
+      {pending ? <LoaderCircle size={16} aria-hidden className="animate-spin" /> : <LogOut size={16} aria-hidden />}
       {!compact && t("logOut")}
     </button>
   );

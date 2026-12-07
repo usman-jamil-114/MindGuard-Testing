@@ -37,7 +37,7 @@ export function ActionForm({
     <form ref={ref} onSubmit={onSubmit} className={className}>
       {children}
       <FormError message={state.ok ? null : state.error} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" loading={pending}>
         {submit}
       </Button>
     </form>

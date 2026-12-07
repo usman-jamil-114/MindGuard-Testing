@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, useTransition } from "react";
 import { savePhone } from "@/lib/auth/profile-actions";
 
@@ -31,9 +32,9 @@ export function PhoneForm({ initial }: { initial: string }) {
         placeholder="+923001234567"
         className="h-11 min-w-0 flex-1 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-body text-ink focus:border-marigold focus:outline-none"
       />
-      <button type="submit" disabled={pending} className="h-11 rounded-[var(--radius-control)] bg-marigold px-4 text-secondary font-semibold text-ink-soft disabled:opacity-50">
+      <Button type="submit" loading={pending}>
         Save
-      </button>
+      </Button>
       {message && (
         <p role="status" className="w-full text-caption text-ink-soft">
           {message}

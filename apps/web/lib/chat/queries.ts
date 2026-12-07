@@ -84,6 +84,22 @@ export const bannerDismissCookie = (userId: string) => `mg_cd_${userId}`;
 
 export type CaseState = "NONE" | "OPEN" | "ACKNOWLEDGED";
 
+/** FR08-12: the counselor who acknowledged the student's active case, so the student can contact them. */
+export interface CaseCounselor {
+  name: string;
+  email: string;
+  phone: string | null;
+}
+
+export async function activeCaseCounselor(studentId: string): Promise<CaseCounselor | null> {
+  const c = await prisma.case.findFirst({
+    where: { studentId, status: "ACKNOWLEDGED" },
+    select: { acknowledgedBy: { select: { name: true, email: true, counselorProfile: { select: { phone: true } } } } },
+  });
+  const u = c?.acknowledgedBy;
+  return u ? { name: u.name, email: u.email, phone: u.counselorProfile?.phone ?? null } : null;
+}
+
 export async function activeCaseState(studentId: string): Promise<CaseState> {
   const c = await prisma.case.findFirst({ where: { studentId, status: { in: ["OPEN", "ACKNOWLEDGED"] } }, select: { status: true } });
   return (c?.status as CaseState | undefined) ?? "NONE";

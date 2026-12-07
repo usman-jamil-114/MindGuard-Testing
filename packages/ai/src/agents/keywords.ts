@@ -1,7 +1,7 @@
 import type { RiskLevel } from "@mindguard/shared";
 
 /**
- * Crisis keyword check (FR07-03). English, Urdu and Roman Urdu.
+ * Crisis keyword check (FR07-03). English and Roman Urdu.
  * It only ever RAISES the risk level: a hit sets a floor, a miss changes nothing.
  * HIGH = direct signs (intent, plan, method, wish to die). MEDIUM = indirect signs (hopelessness, burden, trapped).
  * Lists are deliberately broad: a false alarm costs a counselor minutes, a miss can cost far more.

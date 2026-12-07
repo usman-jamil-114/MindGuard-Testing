@@ -5,6 +5,17 @@ import { prisma } from "@mindguard/db";
 import { encrypt } from "@mindguard/shared/crypto";
 import { requireRole } from "./session";
 
+/** FR04-02: the student's own name. MindGuard greets the student by its first word, so it is read from here. */
+export async function saveName(value: string): Promise<{ ok: boolean; error?: string }> {
+  const user = await requireRole(["STUDENT"]);
+  const name = String(value ?? "").replace(/\s+/g, " ").trim();
+  if (name.length < 2) return { ok: false, error: "Enter your name (at least 2 letters)." };
+  if (name.length > 80) return { ok: false, error: "Use 80 characters or fewer." };
+  await prisma.user.update({ where: { id: user.id }, data: { name } });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 /** The student's own phone number (stored encrypted); an empty value removes it. A counselor sees it only while a case is active (FR16-04). */
 export async function savePhone(value: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireRole(["STUDENT"]);
