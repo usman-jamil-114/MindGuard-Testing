@@ -61,13 +61,7 @@ export default async function Landing() {
 
   return (
     <div className={cn("min-h-dvh overflow-x-clip", displayFont.variable)}>
-      <SiteHeader
-        right={
-          <Link href={appHome ?? "/login"} className="inline-flex h-10 items-center rounded-full border border-line-strong bg-surface px-4 text-secondary max-[359px]:hidden sm:px-5 font-semibold text-ink transition-colors hover:bg-surface-2">
-            {appHome ? t("openApp") : t("login")}
-          </Link>
-        }
-      />
+      <SiteHeader />
 
       <main>
         {/* Hero */}

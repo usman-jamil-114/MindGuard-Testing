@@ -2,7 +2,6 @@ import Link from "next/link";
 import { LifeBuoy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand/logo";
-import { LanguageSwitcher } from "./language-switcher";
 
 /** Header for public pages (landing, auth, help). */
 export async function SiteHeader({ right, className = "" }: { right?: React.ReactNode; className?: string }) {
@@ -22,7 +21,6 @@ export async function SiteHeader({ right, className = "" }: { right?: React.Reac
             <span className="hidden sm:inline">{tc("getHelp")}</span>
             <span className="sr-only sm:hidden">{tc("help")}</span>
           </Link>
-          <LanguageSwitcher />
           {right}
         </nav>
       </div>

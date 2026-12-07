@@ -1,0 +1,57 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { setReplyLanguage } from "@/lib/shared/locale-actions";
+import { cn } from "@/lib/shared/utils";
+
+const OPTIONS = [
+  { value: "EN", label: "English" },
+  { value: "ROMAN_UR", label: "Roman Urdu" },
+] as const;
+
+/** Which language MindGuard replies in. It saves when you pick; the app screens stay in English. */
+export function ReplyLanguageForm({ initial }: { initial: "EN" | "ROMAN_UR" }) {
+  const [value, setValue] = useState<"EN" | "ROMAN_UR">(initial);
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  function choose(next: "EN" | "ROMAN_UR") {
+    if (next === value || pending) return;
+    const previous = value;
+    setValue(next);
+    setMessage(null);
+    start(async () => {
+      const res = await setReplyLanguage(next).catch(() => ({ ok: false }));
+      if (!res.ok) setValue(previous);
+      setMessage(res.ok ? "Saved." : "Could not save. Try again.");
+    });
+  }
+
+  return (
+    <div>
+      <div role="radiogroup" aria-label="Reply language" className="flex flex-wrap gap-2">
+        {OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            disabled={pending}
+            onClick={() => choose(o.value)}
+            className={cn(
+              "h-11 rounded-[var(--radius-control)] border px-4 text-secondary font-semibold transition-colors disabled:opacity-60",
+              value === o.value ? "border-marigold bg-marigold-soft text-ink" : "border-line-strong bg-surface text-ink-soft hover:bg-surface-2",
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {message && (
+        <p role="status" className="mt-2 text-caption text-ink-soft">
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}

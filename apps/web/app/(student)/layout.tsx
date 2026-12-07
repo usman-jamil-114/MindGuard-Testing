@@ -6,7 +6,6 @@ import { prisma } from "@mindguard/db";
 import { Logo } from "@/components/brand/logo";
 import { ConversationList } from "@/components/chat/conversation-list";
 import { HelpButton } from "@/components/shell/help-button";
-import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { NavLink } from "@/components/shell/nav-link";
 import { ResponsiveShell } from "@/components/shell/responsive-shell";
 import { UserChip } from "@/components/shell/user-chip";
@@ -15,7 +14,7 @@ import { listConversations } from "@/lib/chat/queries";
 import { requireRole } from "@/lib/auth/session";
 
 /**
- * Student app. One sidebar with one scrollbar: New chat, Account, then Recents. The Help and language row and
+ * Student app. One sidebar with one scrollbar: New chat, Account, then Recents. The Help button and
  * the user sit at the foot. On small screens the same sidebar is a drawer from the right, and "Get help now"
  * stays in the top bar.
  */
@@ -54,10 +53,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
         <ConversationList items={conversations} />
       </div>
       <div className="shrink-0 space-y-4 border-t border-line p-4">
-        <div className="flex items-center gap-2">
-          <HelpButton variant="row" />
-          <LanguageSwitcher placement="top" />
-        </div>
+        <HelpButton variant="row" />
         <UserChip name={user.name} detail={reg} />
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@mindguard/db";
 import { EmergencyContactForm } from "@/components/account/emergency-contact-form";
+import { ReplyLanguageForm } from "@/components/account/reply-language-form";
 import { PhoneForm } from "@/components/account/phone-form";
 import { safeDecrypt } from "@/lib/chat/queries";
 import { parseEmergencyContact } from "@/lib/auth/emergency-contact";
@@ -48,6 +49,14 @@ export default async function AccountPage() {
           </Row>
         </dl>
       </Panel>
+
+      <section className="mt-10">
+        <h2 className="mb-1 text-body font-bold text-ink">Reply language</h2>
+        <p className="mb-3 text-secondary text-ink-soft">The language MindGuard replies to you in, even if you type in another one. The app itself stays in English.</p>
+        <Panel>
+          <ReplyLanguageForm initial={profile?.language === "ROMAN_UR" ? "ROMAN_UR" : "EN"} />
+        </Panel>
+      </section>
 
       <section className="mt-10">
         <h2 className="mb-1 text-body font-bold text-ink">Your phone number</h2>

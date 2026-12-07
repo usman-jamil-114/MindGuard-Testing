@@ -1,18 +1,15 @@
 import { getTranslations } from "next-intl/server";
-import { ConversationList } from "@/components/chat/conversation-list";
 import { LogoMark } from "@/components/brand/logo";
 import { newConversation } from "@/lib/chat/actions";
-import { listConversations } from "@/lib/chat/queries";
 import { requireRole } from "@/lib/auth/session";
 
 export const metadata = { title: "Chat" };
 
-/** Chat home: start a conversation (FR06-02). On phones the conversation list sits below (wider screens have it in the sidebar). */
+/** Chat home: start a conversation (FR06-02).  Past conversations are listed only in the sidebar. */
 export default async function ChatHome() {
   const user = await requireRole(["STUDENT"]);
   const t = await getTranslations("chat");
   const tc = await getTranslations("common");
-  const items = await listConversations(user.id);
   const first = user.name.split(" ")[0] ?? "";
   const starters = [t("starter1"), t("starter2"), t("starter3"), t("starter4")];
 
@@ -42,9 +39,6 @@ export default async function ChatHome() {
           </form>
           <p className="mt-10 text-secondary text-ink-soft">{tc("aiNotice")}</p>
         </div>
-      </section>
-      <section className="border-t border-line md:hidden">
-        <ConversationList items={items} />
       </section>
     </div>
   );

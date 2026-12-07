@@ -48,6 +48,11 @@ export function ChatThread(props: Props) {
   const sentInitial = useRef(false);
   const createdId = useRef<string | null>(null); // set when the first message of a draft ("new") created the conversation
 
+  // Put the cursor in the message box as soon as a chat opens (New chat, or opening a past chat).
+  useEffect(() => {
+    if (props.consentOk) inputRef.current?.focus();
+  }, [props.conversationId, props.consentOk]);
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
@@ -131,7 +136,9 @@ export function ChatThread(props: Props) {
         setMessages((all) => all.filter((m) => !(m.id === "pending-reply" && !m.text)));
         setStreaming(false);
         if (createdId.current) router.replace(`/chat/${createdId.current}`);
-        else router.refresh();
+        // The Recents list lives in the layout, which is not re-fetched by a plain navigation, so refresh it
+        // (also for a brand-new chat, otherwise it only shows up after a manual reload).
+        router.refresh();
         inputRef.current?.focus();
       }
     },

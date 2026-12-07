@@ -1,22 +1,17 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@mindguard/db";
-import { getCurrentUser } from "@/lib/auth/session";
-import { isLocale, LOCALE_COOKIE, type Locale } from "./locale";
+import { requireRole } from "@/lib/auth/session";
 
-const PROFILE_LANGUAGE = { en: "EN", "ur-Latn": "ROMAN_UR" } as const satisfies Record<Locale, "EN" | "ROMAN_UR">;
-
-/** Sets the language of the screens. For a signed-in student it is also saved to the profile, so replies follow it (FR04-04, FR12-04). */
-export async function setLocale(locale: string) {
-  if (!isLocale(locale)) return;
-  (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
-  try {
-    const user = await getCurrentUser();
-    if (user?.role === "STUDENT") {
-      await prisma.studentProfile.updateMany({ where: { userId: user.id }, data: { language: PROFILE_LANGUAGE[locale] } });
-    }
-  } catch {
-    // Not signed in (public pages): the cookie is enough.
-  }
+/**
+ * The language MindGuard replies in (FR04-04, FR12-04). It is saved on the student's profile and only
+ * affects the agent's replies, whatever language the student types in. The screens stay in English.
+ */
+export async function setReplyLanguage(language: string): Promise<{ ok: boolean }> {
+  if (language !== "EN" && language !== "ROMAN_UR") return { ok: false };
+  const user = await requireRole(["STUDENT"]);
+  const r = await prisma.studentProfile.updateMany({ where: { userId: user.id }, data: { language } });
+  revalidatePath("/account");
+  return { ok: r.count > 0 };
 }

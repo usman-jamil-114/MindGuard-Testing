@@ -56,7 +56,11 @@ function instructions(s: AssessmentState): string {
   if (s.mood && s.risk !== "HIGH") parts.push(`Mood analysis: predominant emotion ${s.mood.predominantEmotion}, wellness ${s.mood.wellnessScore}/10.`);
   // FR12-04: always the student's preferred language, whatever language the message used
   const replyLanguage = s.context.language === "ROMAN_UR" ? "Roman Urdu" : "English";
-  parts.push(`Reply in ${replyLanguage}. Always use the Latin alphabet. 2 to 5 sentences.`);
+  parts.push(
+    `Reply language: ${replyLanguage}. This is the student's saved setting and it overrides the language they write in: ` +
+      `even if their message (or earlier messages) are in another language, write your whole reply in ${replyLanguage}. ` +
+      `Always use the Latin alphabet. 2 to 5 sentences.`,
+  );
   return parts.join("\n\n");
 }
 
