@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import type { CaseState, ChatMessage, Helpline } from "@/lib/chat/queries";
 import { cn } from "@/lib/shared/utils";
@@ -14,7 +13,11 @@ interface Props {
   conversationId: string;
   title: string;
   initialMessages: ChatMessage[];
-  initialFlagged: boolean;
+  userId: string;
+  /** When the latest medium/high risk message was sent (ms), if within the last 7 days. */
+  initialLastRiskAt: number | null;
+  /** When the student closed the banner (ms), from the cookie. */
+  initialDismissedAt: number | null;
   initialCaseState: CaseState;
   initialHelplines: Helpline[];
   consentOk: boolean;
@@ -37,7 +40,17 @@ export function ChatThread(props: Props) {
   const router = useRouter();
   const [messages, setMessages] = useState<UiMessage[]>(() => props.initialMessages.map((m) => ({ ...m, key: m.id })));
   const seq = useRef(0);
-  const [flagged, setFlagged] = useState(props.initialFlagged);
+  const [lastRiskAt, setLastRiskAt] = useState<number | null>(props.initialLastRiskAt);
+  const [dismissedAt, setDismissedAt] = useState<number | null>(props.initialDismissedAt);
+  // The banner shows while there is a recent medium/high risk message, until the student closes it.
+  // A new medium/high message after that brings it back.
+  const flagged = lastRiskAt !== null;
+  const bannerVisible = flagged && !(dismissedAt !== null && dismissedAt >= lastRiskAt);
+  const closeBanner = useCallback(() => {
+    const now = Date.now();
+    setDismissedAt(now);
+    document.cookie = `mg_cd_${props.userId}=${now}; path=/; max-age=${7 * 86400}; samesite=lax`;
+  }, [props.userId]);
   const [caseState, setCaseState] = useState<CaseState>(props.initialCaseState);
   const [helplines, setHelplines] = useState<Helpline[]>(props.initialHelplines);
   const [streaming, setStreaming] = useState(false);
@@ -100,7 +113,7 @@ export function ChatThread(props: Props) {
           const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string; helplines?: Helpline[] };
           setMessages((all) => all.filter((m) => m.id !== "pending-reply"));
           if (body.helplines?.length) {
-            setFlagged(true);
+            setLastRiskAt(Date.now());
             setHelplines(body.helplines);
           }
           setError(body.error === "consent" ? t("consentPaused") : (body.message ?? body.error ?? t("errorGeneric")));
@@ -120,7 +133,7 @@ export function ChatThread(props: Props) {
             const ev = JSON.parse(line) as Event;
             if (ev.t === "meta") {
               if (props.conversationId === "new") createdId.current = ev.conversationId;
-              if (ev.flagged) setFlagged(true);
+              if (ev.risk === "MEDIUM" || ev.risk === "HIGH") setLastRiskAt(Date.now());
               if (ev.helplines.length) setHelplines(ev.helplines);
               setCaseState(ev.caseState);
             } else if (ev.t === "delta") {
@@ -134,13 +147,13 @@ export function ChatThread(props: Props) {
               );
             } else if (ev.t === "helplines") {
               if (ev.helplines.length) {
-                setFlagged(true);
+                setLastRiskAt(Date.now());
                 setHelplines(ev.helplines);
               }
             } else if (ev.t === "error") {
               setError(ev.message);
               if (ev.helplines?.length) {
-                setFlagged(true);
+                setLastRiskAt(Date.now());
                 setHelplines(ev.helplines);
               }
             }
@@ -180,15 +193,11 @@ export function ChatThread(props: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-paper px-5">
-        <Link href="/chat" className="inline-flex items-center gap-1 text-secondary font-semibold text-ink-soft hover:text-ink lg:hidden">
-          <ArrowLeft size={16} aria-hidden />
-          {t("back")}
-        </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap! text-h3 text-ink">{props.title}</h1>
         {flagged && <span className="h-2 w-2 shrink-0 rounded-full bg-signal" aria-label="Flagged" />}
       </header>
 
-      {flagged && <CrisisBanner helplines={helplines} caseState={caseState} />}
+      {bannerVisible && <CrisisBanner helplines={helplines} caseState={caseState} onClose={closeBanner} />}
 
       <div
         ref={scrollRef}

@@ -68,6 +68,20 @@ export async function crisisSupportActive(studentId: string): Promise<boolean> {
   return Boolean(activeCase || recentRisk);
 }
 
+/** When the student's latest medium or high risk message was sent, if that was within the support window. Drives the crisis banner. */
+export async function lastRiskAt(studentId: string): Promise<number | null> {
+  const since = new Date(Date.now() - CRISIS_SUPPORT_DAYS * 86_400_000);
+  const m = await prisma.message.findFirst({
+    where: { sender: "STUDENT", riskLevel: { in: ["MEDIUM", "HIGH"] }, createdAt: { gte: since }, conversation: { studentId } },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  return m ? m.createdAt.getTime() : null;
+}
+
+/** Cookie the banner's close button sets. It holds the time of the dismissal and lasts as long as the support window. */
+export const bannerDismissCookie = (userId: string) => `mg_cd_${userId}`;
+
 export type CaseState = "NONE" | "OPEN" | "ACKNOWLEDGED";
 
 export async function activeCaseState(studentId: string): Promise<CaseState> {

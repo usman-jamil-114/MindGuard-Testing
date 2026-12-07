@@ -1,5 +1,6 @@
 import { ChatThread } from "@/components/chat/chat-thread";
-import { activeCaseState, crisisSupportActive, hasChatConsent, helplinesFor } from "@/lib/chat/queries";
+import { activeCaseState, bannerDismissCookie, lastRiskAt, hasChatConsent, helplinesFor } from "@/lib/chat/queries";
+import { cookies } from "next/headers";
 import { requireRole } from "@/lib/auth/session";
 
 export const metadata = { title: "Chat" };
@@ -9,8 +10,9 @@ export const dynamic = "force-dynamic";
 export default async function NewConversationPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireRole(["STUDENT"]);
   const { q } = await searchParams;
-  const [caseState, consentOk, flagged] = await Promise.all([activeCaseState(user.id), hasChatConsent(user.id), crisisSupportActive(user.id)]);
-  const helplines = flagged ? await helplinesFor(user.campusId) : [];
+  const [caseState, consentOk, riskAt, jar] = await Promise.all([activeCaseState(user.id), hasChatConsent(user.id), lastRiskAt(user.id), cookies()]);
+  const helplines = riskAt ? await helplinesFor(user.campusId) : [];
+  const dismissedAt = Number(jar.get(bannerDismissCookie(user.id))?.value) || null;
 
   return (
     <ChatThread
@@ -18,7 +20,9 @@ export default async function NewConversationPage({ searchParams }: { searchPara
       conversationId="new"
       title="New conversation"
       initialMessages={[]}
-      initialFlagged={flagged}
+      userId={user.id}
+      initialLastRiskAt={riskAt}
+      initialDismissedAt={dismissedAt}
       initialCaseState={caseState}
       initialHelplines={helplines}
       consentOk={consentOk}

@@ -1,15 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Phone, ShieldCheck } from "lucide-react";
+import { Phone, ShieldCheck, X } from "lucide-react";
 import type { CaseState, Helpline } from "@/lib/chat/queries";
 
 /** FR09-02 (helplines while risk is medium/high), FR08-11 (case status), FR05-05 (who can see). */
-export function CrisisBanner({ helplines, caseState }: { helplines: Helpline[]; caseState: CaseState }) {
+export function CrisisBanner({ helplines, caseState, onClose }: { helplines: Helpline[]; caseState: CaseState; onClose: () => void }) {
   const t = useTranslations("chat");
   return (
-    <div role="region" aria-label={t("bannerTitle")} className="mx-4 mt-3 rounded-[var(--radius-panel)] border border-signal/40 bg-signal-soft px-5 py-4">
-      <div className="mx-auto max-w-5xl">
+    <div role="region" aria-label={t("bannerTitle")} className="relative mx-4 mt-3 rounded-[var(--radius-panel)] border border-signal/40 bg-signal-soft px-5 py-4">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close this notice"
+        className="absolute end-2 top-2 grid h-9 w-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-white/60 hover:text-ink"
+      >
+        <X size={18} aria-hidden />
+      </button>
+      <div className="mx-auto max-w-5xl pe-8">
         <p className="text-secondary font-bold text-signal">{t("bannerTitle")}</p>
         {helplines.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
