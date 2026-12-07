@@ -69,8 +69,8 @@ export function LoginForm({ next }: { next?: string }) {
           {t("forgot")}
         </Link>
       </div>
-      <Button type="submit" block disabled={busy}>
-        {busy ? "…" : t("signIn")}
+      <Button type="submit" block loading={busy}>
+        {t("signIn")}
       </Button>
     </form>
   );

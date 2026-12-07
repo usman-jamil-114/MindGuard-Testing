@@ -77,7 +77,7 @@ export function OnboardingForm({
           </div>
         </>
       )}
-      <Button type="submit" block disabled={pending}>
+      <Button type="submit" block loading={pending}>
         {t("finish")}
       </Button>
     </form>

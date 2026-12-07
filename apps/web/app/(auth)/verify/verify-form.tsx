@@ -75,7 +75,7 @@ export function VerifyForm({ email }: { email: string }) {
           required
         />
       </Field>
-      <Button type="submit" block disabled={busy || otp.length !== 6}>
+      <Button type="submit" block loading={busy} disabled={otp.length !== 6}>
         {t("verifyButton")}
       </Button>
       <p className="text-center text-secondary text-ink-soft">

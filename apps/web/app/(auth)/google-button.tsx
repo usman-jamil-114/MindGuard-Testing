@@ -13,7 +13,7 @@ export function GoogleButton() {
       type="button"
       variant="secondary"
       block
-      disabled={busy}
+      loading={busy}
       onClick={async () => {
         setBusy(true);
         try {

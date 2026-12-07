@@ -149,7 +149,7 @@ export function RegisterForm() {
           <Field label={t("password")} htmlFor="password" hint={t("passwordHint")} error={fieldErrors.password}>
             <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
           </Field>
-          <Button type="submit" block disabled={busy || !name || !email || password.length < 8}>
+          <Button type="submit" block loading={busy} disabled={!name || !email || password.length < 8}>
             {role === "COUNSELOR" ? t("createButton") : tc("continue")}
           </Button>
         </form>
@@ -219,7 +219,7 @@ export function RegisterForm() {
             <Button type="button" variant="secondary" onClick={() => setStep("details")}>
               {tc("back")}
             </Button>
-            <Button type="submit" className="flex-1" disabled={busy || !REQUIRED_CONSENTS.every((c) => consents.includes(c))}>
+            <Button type="submit" className="flex-1" loading={busy} disabled={!REQUIRED_CONSENTS.every((c) => consents.includes(c))}>
               {t("createButton")}
             </Button>
           </div>

@@ -43,7 +43,9 @@ export function ChatThread(props: Props) {
   const [streaming, setStreaming] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(props.consentOk ? null : t("consentPaused"));
-  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true); // follow new text only while the reader is at the bottom
+  const lastCount = useRef(props.initialMessages.length);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const sentInitial = useRef(false);
   const createdId = useRef<string | null>(null); // set when the first message of a draft ("new") created the conversation
@@ -53,9 +55,22 @@ export function ChatThread(props: Props) {
     if (props.consentOk) inputRef.current?.focus();
   }, [props.conversationId, props.consentOk]);
 
+  // Keep the newest message in view. A new message (yours, the "thinking" dots) glides down; text streaming in
+  // follows instantly so it never lags behind. If you scroll up to read, it leaves you alone until you send again.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages]);
+    const el = scrollRef.current;
+    if (!el || !stickToBottom.current) return;
+    const added = messages.length !== lastCount.current;
+    lastCount.current = messages.length;
+    const id = requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior: added ? "smooth" : "auto" }));
+    return () => cancelAnimationFrame(id);
+  }, [messages, streaming]);
+
+  // First paint of an existing conversation: start at the bottom.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [props.conversationId]);
 
   const patchPending = useCallback((fn: (m: UiMessage) => UiMessage) => {
     setMessages((all) => all.map((m) => (m.id === "pending-reply" ? fn(m) : m)));
@@ -66,6 +81,7 @@ export function ChatThread(props: Props) {
       const value = text.trim();
       if (!value || streaming || !props.consentOk) return;
       setError(null);
+      stickToBottom.current = true; // sending always brings you back to the bottom
       setStreaming(true);
       const now = new Date().toISOString();
       const n = ++seq.current;
@@ -174,7 +190,14 @@ export function ChatThread(props: Props) {
 
       {flagged && <CrisisBanner helplines={helplines} caseState={caseState} />}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-8">
+      <div
+        ref={scrollRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+        }}
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-8"
+      >
         <div className="mx-auto flex max-w-5xl flex-col gap-5">
           {messages.length === 0 && !streaming && (
             <div className="flex flex-col items-center py-16 text-center">
@@ -217,7 +240,6 @@ export function ChatThread(props: Props) {
               </div>
             ),
           )}
-          <div ref={endRef} />
         </div>
       </div>
 

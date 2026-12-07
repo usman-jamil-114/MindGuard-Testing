@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { LoaderCircle } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/shared/utils";
 
@@ -36,8 +37,19 @@ export const buttonVariants = cva(
   },
 );
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants>;
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants> & { loading?: boolean };
 
-export function Button({ className, variant, size, block, ...props }: ButtonProps) {
-  return <button className={cn(buttonVariants({ variant, size, block }), className)} {...props} />;
+/** `loading` shows a spinning circle before the label and blocks clicks, at full strength (not dimmed like a plain disabled button). */
+export function Button({ className, variant, size, block, loading = false, disabled, children, ...props }: ButtonProps) {
+  return (
+    <button
+      className={cn(buttonVariants({ variant, size, block }), loading && "disabled:opacity-100", className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {loading && <LoaderCircle size={18} aria-hidden className="shrink-0 animate-spin" />}
+      {children}
+    </button>
+  );
 }

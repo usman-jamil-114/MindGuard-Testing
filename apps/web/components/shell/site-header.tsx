@@ -18,8 +18,7 @@ export async function SiteHeader({ right, className = "" }: { right?: React.Reac
             className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-secondary sm:px-3 font-semibold text-signal transition-colors hover:bg-signal-soft"
           >
             <LifeBuoy size={16} aria-hidden />
-            <span className="hidden sm:inline">{tc("getHelp")}</span>
-            <span className="sr-only sm:hidden">{tc("help")}</span>
+            <span className="whitespace-nowrap">{tc("getHelp")}</span>
           </Link>
           {right}
         </nav>

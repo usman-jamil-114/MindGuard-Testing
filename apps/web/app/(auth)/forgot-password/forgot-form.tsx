@@ -64,7 +64,7 @@ export function ForgotForm() {
         <Field label={t("email")} htmlFor="email">
           <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </Field>
-        <Button type="submit" block disabled={busy || !email}>
+        <Button type="submit" block loading={busy} disabled={!email}>
           {t("sendCode")}
         </Button>
       </form>
@@ -81,7 +81,7 @@ export function ForgotForm() {
       <Field label={t("newPassword")} htmlFor="password" hint={t("passwordHint")}>
         <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
       </Field>
-      <Button type="submit" block disabled={busy || otp.length !== 6}>
+      <Button type="submit" block loading={busy} disabled={otp.length !== 6}>
         {t("resetButton")}
       </Button>
     </form>
