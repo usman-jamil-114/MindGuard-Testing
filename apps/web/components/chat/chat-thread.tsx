@@ -210,7 +210,7 @@ export function ChatThread(props: Props) {
         {convoFlagged && <span className="h-2 w-2 shrink-0 rounded-full bg-signal" aria-label="Flagged" />}
       </header>
 
-      {bannerVisible && <CrisisBanner helplines={helplines} caseState={caseState} counselor={counselor} onClose={closeBanner} />}
+      {bannerVisible && <CrisisBanner caseState={caseState} counselor={counselor} onClose={closeBanner} />}
 
       <div
         ref={scrollRef}

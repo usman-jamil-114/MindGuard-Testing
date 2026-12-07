@@ -3,19 +3,17 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { LifeBuoy, Mail, Phone, ShieldCheck, X } from "lucide-react";
-import type { CaseCounselor, CaseState, Helpline } from "@/lib/chat/queries";
+import type { CaseCounselor, CaseState } from "@/lib/chat/queries";
 
 /**
- * FR09-02 (helplines and a link to the Help page while support is active), FR09-03 (can be closed),
+ * FR09-02 (a link to the Help page, where all the numbers are, while support is active), FR09-03 (can be closed),
  * FR08-11 (case status), FR08-12 (the counselor handling the case), FR05-05 (who can see the conversation).
  */
 export function CrisisBanner({
-  helplines,
   caseState,
   counselor,
   onClose,
 }: {
-  helplines: Helpline[];
   caseState: CaseState;
   counselor: CaseCounselor | null;
   onClose: () => void;
@@ -65,13 +63,6 @@ export function CrisisBanner({
             )}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="text-secondary text-ink">{t("bannerBody")}</span>
-              {helplines.map((h) => (
-                <a key={h.id} href={`tel:${h.phone}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-signal px-3.5 text-secondary font-bold text-white transition-colors hover:bg-signal/90">
-                  <Phone size={14} aria-hidden />
-                  {h.phone}
-                  <span className="font-medium opacity-85">{h.title.replace(/\s*\(.*\)$/, "")}</span>
-                </a>
-              ))}
               <Link href="/help" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-signal/40 bg-white px-3.5 text-secondary font-semibold text-signal transition-colors hover:bg-white/70">
                 <LifeBuoy size={14} aria-hidden />
                 {t("getHelpNow")}

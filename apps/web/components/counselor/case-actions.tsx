@@ -11,6 +11,8 @@ import { acknowledgeCase, closeCase, type ActionState } from "@/lib/counselor/ac
 export function CaseActions({ caseId, status }: { caseId: string; status: string }) {
   const [pending, start] = useTransition();
   const [ackError, setAckError] = useState<string | null>(null);
+  // Which of the two close buttons was pressed, so only that one shows the spinner.
+  const [clicked, setClicked] = useState<"resolved" | "false_positive" | null>(null);
   const {
     state,
     pending: closing,
@@ -61,10 +63,10 @@ export function CaseActions({ caseId, status }: { caseId: string; status: string
         />
         <FormError message={state.ok ? null : state.error} />
         <div className="flex gap-2">
-          <Button name="outcome" value="resolved" variant="secondary" size="sm" loading={closing} className="flex-1">
+          <Button name="outcome" value="resolved" variant="secondary" size="sm" loading={closing && clicked === "resolved"} disabled={closing} onClick={() => setClicked("resolved")} className="flex-1">
             Resolve case
           </Button>
-          <Button name="outcome" value="false_positive" variant="ghost" size="sm" loading={closing}>
+          <Button name="outcome" value="false_positive" variant="ghost" size="sm" loading={closing && clicked === "false_positive"} disabled={closing} onClick={() => setClicked("false_positive")}>
             False positive
           </Button>
         </div>
