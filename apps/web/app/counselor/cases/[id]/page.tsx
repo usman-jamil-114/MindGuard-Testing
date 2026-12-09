@@ -104,7 +104,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
             )}
           </Panel>
 
-          <Panel>
+          {(c.status === "OPEN" || c.status === "ACKNOWLEDGED") && <Panel>
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-body font-bold text-ink">Read the flagged conversations</h2>
@@ -114,7 +114,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 Open
               </Link>
             </div>
-          </Panel>
+          </Panel>}
         </div>
 
         <aside className="space-y-6">

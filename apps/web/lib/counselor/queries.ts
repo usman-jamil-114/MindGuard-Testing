@@ -74,7 +74,8 @@ export async function caseDetail(campusId: string, id: string) {
  */
 export async function flaggedConversations(campusId: string, caseId: string) {
   const c = await prisma.case.findFirst({
-    where: { id: caseId, campusId },
+    // Only while the case is active: once it is resolved or a false positive, the conversation is closed to counselors.
+    where: { id: caseId, campusId, status: { in: ["OPEN", "ACKNOWLEDGED"] } },
     select: { id: true, studentId: true, student: { select: { name: true } }, triggerMessage: { select: { conversationId: true } } },
   });
   if (!c) return null;
