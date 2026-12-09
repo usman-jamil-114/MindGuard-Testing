@@ -43,7 +43,3 @@ export function parseStudentEmail(email: string): ParsedStudentEmail | null {
     registration: `${t}${yy}-${p}-${roll}`,
   };
 }
-
-export function looksLikeStudentEmail(email: string): boolean {
-  return STUDENT_EMAIL.test(normalizeEmail(email));
-}

@@ -19,7 +19,5 @@ export const registerSchema = z.object({
   rollNo: z.string().trim().max(6).optional(),
   consents: z.array(z.enum(CONSENT_TYPES)).default([]),
 });
-export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const onboardingSchema = registerSchema.pick({ role: true, term: true, year: true, program: true, rollNo: true, consents: true });
-export type OnboardingInput = z.infer<typeof onboardingSchema>;

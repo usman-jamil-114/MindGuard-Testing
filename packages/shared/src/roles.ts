@@ -30,8 +30,3 @@ export const ROLE_HOME: Record<Role, string> = {
 export const LANGUAGES = ["EN", "ROMAN_UR"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-/** UI locale code used by next-intl for each stored language. */
-export const LANGUAGE_LOCALE: Record<Language, string> = {
-  EN: "en",
-  ROMAN_UR: "ur-Latn",
-};

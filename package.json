@@ -19,7 +19,6 @@
     "env:check": "node scripts/check-env.mjs",
     "db:setup": "pnpm db:generate && pnpm db:deploy && pnpm db:seed",
     "db:inspect": "pnpm --filter @mindguard/db run inspect",
-    "db:reset": "pnpm --filter @mindguard/db run reset",
     "eval:crisis": "pnpm --filter @mindguard/ai eval:crisis",
     "memory:refresh": "pnpm --filter @mindguard/ai memory:refresh"
   },

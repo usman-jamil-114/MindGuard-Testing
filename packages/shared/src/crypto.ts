@@ -31,11 +31,3 @@ export function decrypt(stored: string): string {
   decipher.setAuthTag(Buffer.from(tag, "base64"));
   return Buffer.concat([decipher.update(Buffer.from(data, "base64")), decipher.final()]).toString("utf8");
 }
-
-export function encryptJson(value: unknown): string {
-  return encrypt(JSON.stringify(value));
-}
-
-export function decryptJson<T>(stored: string): T {
-  return JSON.parse(decrypt(stored)) as T;
-}
