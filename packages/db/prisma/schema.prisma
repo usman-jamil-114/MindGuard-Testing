@@ -4,12 +4,11 @@
 generator client {
   provider        = "prisma-client"
   output          = "../src/generated/prisma"
-  previewFeatures = ["partialIndexes", "postgresqlExtensions"]
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
-  provider   = "postgresql"
-  extensions = [vector]
+  provider = "postgresql"
 }
 
 // ───────────── Enums ─────────────
@@ -44,8 +43,6 @@ enum ConsentType {
 
 enum ConversationType {
   CHAT
-  CHECKIN
-  ASSESSMENT
 }
 
 enum Sender {
@@ -64,9 +61,7 @@ enum RiskLevel {
 enum AgentName {
   CRISIS
   MOOD
-  THERAPEUTIC
   CONVERSATION
-  MEMORY
 }
 
 enum AgentRunStatus {
@@ -96,14 +91,6 @@ enum MoodTrend {
 
 enum MemoryKind {
   TRIGGER
-  HELPED
-  NOT_HELPED
-  FACT
-}
-
-enum AssessmentType {
-  PHQ9
-  GAD7
 }
 
 enum CaseStatus {
@@ -116,9 +103,6 @@ enum CaseStatus {
 enum AlertChannel {
   IN_APP
   EMAIL
-  PUSH
-  SMS
-  WHATSAPP
 }
 
 enum AlertStatus {
@@ -131,16 +115,8 @@ enum AlertStatus {
 enum KnowledgeType {
   HELPLINE
   CRISIS_PROTOCOL
-  CLINICAL
   CULTURAL
   GUIDANCE
-}
-
-enum ExportStatus {
-  PENDING
-  READY
-  FAILED
-  EXPIRED
 }
 
 enum AuditAction {
@@ -149,17 +125,11 @@ enum AuditAction {
   CASE_ACKNOWLEDGED
   CASE_RESOLVED
   CASE_FALSE_POSITIVE
-  STUDENT_DETAIL_VIEWED
   COUNSELOR_APPROVED
   COUNSELOR_REJECTED
-  USER_DEACTIVATED
-  USER_REACTIVATED
-  ACADEMIC_DETAILS_CORRECTED
   ONCALL_CHANGED
   PROMPT_ACTIVATED
   KNOWLEDGE_CHANGED
-  ALERT_RESENT
-  AUDIT_EXPORTED
 }
 
 // ───────────── Campus and domains ─────────────
@@ -210,18 +180,12 @@ model User {
   moodRecords      MoodRecord[]
   contextCards     ContextCard[]
   memoryItems      MemoryItem[]
-  techniqueEvents  TechniqueEvent[]
-  assessments      Assessment[]
-  safetyPlan       SafetyPlan?
   casesAsStudent   Case[]     @relation("CaseStudent")
   casesAcknowledged Case[]    @relation("CaseAcknowledgedBy")
   alertsReceived   Alert[]
-  checkIns         CheckIn[]
   notifications    Notification[]
-  pushSubscriptions PushSubscription[]
   auditActions     AuditLog[] @relation("AuditActor")
   promptVersions   PromptVersion[]
-  dataExports      DataExport[]
 
   @@index([role, status])
   @@index([campusId])
@@ -285,13 +249,10 @@ model StudentProfile {
   program          String? // BSE, BCS, ...
   rollNo           String?
   language         Language @default(EN)
-  checkinEnabled   Boolean  @default(true)
-  checkinHour      Int      @default(21) // 0-23, Pakistan Standard Time
   phone            String? // encrypted, optional; shown to a counselor only while a case is active (FR16-04)
   emergencyContact String? // encrypted JSON {name, relation, phone}
   updatedAt        DateTime @updatedAt
 
-  @@index([checkinEnabled, checkinHour])
 }
 
 model CounselorProfile {
@@ -330,7 +291,6 @@ model Conversation {
   currentRisk      RiskLevel                    @default(NONE)
   riskFlagged      Boolean                      @default(false)
   summary          String?
-  summaryEmbedding Unsupported("vector(1536)")?
   lastMessageAt    DateTime                     @default(now())
   createdAt        DateTime                     @default(now())
   /// Student-initiated soft delete. Hidden from the student everywhere; flagged / case-linked
@@ -338,7 +298,6 @@ model Conversation {
   deletedAt        DateTime?
 
   messages Message[]
-  checkIn  CheckIn?
 
   @@index([studentId, deletedAt, lastMessageAt])
   @@index([studentId, lastMessageAt])
@@ -357,7 +316,6 @@ model Message {
 
   agentRuns       AgentRun[]
   moodRecord      MoodRecord?
-  techniqueEvents TechniqueEvent[]
   triggeredCases  Case[]
 
   @@index([conversationId, createdAt])
@@ -398,7 +356,6 @@ model MoodRecord {
   severity           MoodSeverity
   symptoms           String[]
   depressionCategory String?
-  needsTechnique     Boolean      @default(false)
   createdAt          DateTime     @default(now())
 
   @@index([studentId, createdAt])
@@ -434,63 +391,6 @@ model MemoryItem {
 }
 
 // ───────────── Wellbeing tools ─────────────
-
-model Technique {
-  id           String   @id @default(cuid())
-  slug         String   @unique
-  name         String
-  description  String
-  emotions     String[] // emotions it fits, e.g. ["anxiety", "stress"]
-  steps        Json // [{text, seconds?}]
-  translations Json? // {ur: {...}, roman_ur: {...}}
-  kind         String   @default("general") // general | breathing | grounding | cbt
-  active       Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  events TechniqueEvent[]
-}
-
-model TechniqueEvent {
-  id             String    @id @default(cuid())
-  studentId      String
-  student        User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  techniqueId    String
-  technique      Technique @relation(fields: [techniqueId], references: [id])
-  messageId      String?
-  message        Message?  @relation(fields: [messageId], references: [id], onDelete: SetNull)
-  selfStarted    Boolean   @default(false) // from library instead of chat suggestion
-  accepted       Boolean?
-  rating         Int? // 1-5
-  wellnessBefore Int?
-  wellnessAfter  Int?
-  offeredAt      DateTime  @default(now())
-  respondedAt    DateTime?
-
-  @@index([studentId, offeredAt])
-}
-
-model Assessment {
-  id             String         @id @default(cuid())
-  studentId      String
-  student        User           @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  type           AssessmentType
-  answers        Int[]
-  total          Int
-  severity       String
-  safetyFlag     Boolean        @default(false)
-  conversationId String?
-  createdAt      DateTime       @default(now())
-
-  @@index([studentId, type, createdAt])
-}
-
-model SafetyPlan {
-  studentId String   @id
-  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  sections  String // encrypted JSON
-  updatedAt DateTime @updatedAt
-}
 
 // ───────────── Safety and escalation ─────────────
 
@@ -578,20 +478,6 @@ model PromptVersion {
 
 // ───────────── Check-ins, notifications, audit ─────────────
 
-model CheckIn {
-  id             String        @id @default(cuid())
-  studentId      String
-  student        User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  date           DateTime      @db.Date // PKT calendar date
-  openingLine    String
-  sentAt         DateTime      @default(now())
-  openedAt       DateTime?
-  conversationId String?       @unique
-  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
-
-  @@unique([studentId, date])
-}
-
 model Notification {
   id        String    @id @default(cuid())
   userId    String
@@ -604,16 +490,6 @@ model Notification {
   createdAt DateTime  @default(now())
 
   @@index([userId, readAt, createdAt])
-}
-
-model PushSubscription {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  endpoint  String   @unique
-  p256dh    String
-  auth      String
-  createdAt DateTime @default(now())
 }
 
 /// Append-only: application code never updates or deletes rows.
@@ -633,12 +509,3 @@ model AuditLog {
   @@index([studentId])
 }
 
-model DataExport {
-  id        String       @id @default(cuid())
-  studentId String
-  student   User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  status    ExportStatus @default(PENDING)
-  fileKey   String?
-  expiresAt DateTime?
-  createdAt DateTime     @default(now())
-}

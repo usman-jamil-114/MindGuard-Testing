@@ -12,8 +12,7 @@
     "seed": "prisma db seed",
     "studio": "prisma studio",
     "typecheck": "tsc --noEmit",
-    "migrate:deploy": "prisma migrate deploy",
-    "inspect": "tsx scripts/inspect.ts"
+    "migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

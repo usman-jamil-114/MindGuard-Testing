@@ -31,10 +31,9 @@ packages/
   ai/src/
     agents/            crisis, mood, reply, memory
     pipeline/          context loading, LangGraph graph, saving results
-    llm/               OpenAI client, prompts, output shapes, offline mock
+    llm/               OpenAI client, prompts, output shapes
   db/                  Prisma schema, migrations, seed
   shared/              rules used by both: validation, risk levels, encryption, email
-evals/                 crisis test messages (`pnpm eval:crisis`)
 ```
 
 ## How one message is handled
@@ -67,7 +66,6 @@ pnpm dev
 
 Open http://localhost:3000. The first admin account comes from the `SEED_ADMIN_*` values in `.env`.
 
-- `AI_MOCK="1"` runs the agents with fixed offline answers. Remove it to use OpenAI.
 - With no email provider set, verification codes are printed in the terminal.
 - The Google button appears only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
   The redirect URI is `http://localhost:3000/api/auth/callback/google`.
@@ -78,7 +76,4 @@ Open http://localhost:3000. The first admin account comes from the `SEED_ADMIN_*
 pnpm typecheck
 ```
 
-```powershell
-pnpm test
-```
 "# MindGuard-Testing" 

@@ -3,9 +3,8 @@
  * The highest level wins, keywords can only raise it, and a failed assessment counts as MEDIUM.
  */
 import { maxRisk, raiseOnly, type RiskLevel } from "@mindguard/shared";
-import { isMock, structured, type Usage } from "../llm/client";
+import { structured } from "../llm/client";
 import { crisisConfig } from "../llm/config";
-import { mockCrisis } from "../llm/mock";
 import { promptFor } from "../llm/prompts";
 import { crisisSchema } from "../llm/schemas";
 import { contextBlock } from "../pipeline/context";
@@ -21,10 +20,7 @@ export async function crisisAgent(s: AssessmentState) {
   // FR07-06: background summary and recent messages are part of the input
   const user = `${contextBlock(s.context)}\n\n${s.context.knowledge}\n\nLatest student message:\n"""${s.message}"""`;
   const results = await Promise.allSettled(
-    TEMPERATURES.map(async (temp, i) => {
-      if (isMock()) return { output: mockCrisis(s.message, i + 1), usage: { latencyMs: 1 } as Usage };
-      return structured("crisis", crisisSchema, "crisis_assessment", prompt.system, user, temp, timeoutMs);
-    }),
+    TEMPERATURES.map((temp) => structured("crisis", crisisSchema, "crisis_assessment", prompt.system, user, temp, timeoutMs)),
   );
   const passes: CrisisPass[] = [];
   const runs: RunRecord[] = [];

@@ -12,6 +12,5 @@ export { keywordRisk, type KeywordResult } from "./agents/keywords";
 export type { AssessmentState, CrisisPass, RunRecord } from "./agents/types";
 export { assessMessage, saveRuns, type AssessInput } from "./pipeline/assess";
 export { assessmentGraph } from "./pipeline/graph";
-export { isMock } from "./llm/client";
 export { modelConfig } from "./llm/config";
 export type { CrisisOutput, MoodOutput } from "./llm/schemas";

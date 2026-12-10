@@ -2,11 +2,6 @@ import { ChatOpenAI } from "@langchain/openai";
 import type { z } from "zod";
 import { modelConfig, tokenLimits } from "./config";
 
-/** Mock mode: no network, deterministic answers. On when AI_MOCK=1 or no OPENAI_API_KEY. */
-export function isMock(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.AI_MOCK === "1" || !env.OPENAI_API_KEY;
-}
-
 export interface Usage {
   model: string;
   tokensIn: number;

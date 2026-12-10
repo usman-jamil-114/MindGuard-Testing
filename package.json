@@ -10,17 +10,12 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
-    "test": "turbo run test",
     "db:generate": "pnpm --filter @mindguard/db run generate",
     "db:migrate": "pnpm --filter @mindguard/db run migrate",
     "db:deploy": "pnpm --filter @mindguard/db run migrate:deploy",
     "db:seed": "pnpm --filter @mindguard/db run seed",
     "db:studio": "pnpm --filter @mindguard/db run studio",
-    "env:check": "node scripts/check-env.mjs",
-    "db:setup": "pnpm db:generate && pnpm db:deploy && pnpm db:seed",
-    "db:inspect": "pnpm --filter @mindguard/db run inspect",
-    "eval:crisis": "pnpm --filter @mindguard/ai eval:crisis",
-    "memory:refresh": "pnpm --filter @mindguard/ai memory:refresh"
+    "db:setup": "pnpm db:generate && pnpm db:deploy && pnpm db:seed"
   },
   "devDependencies": {
     "turbo": "^2.11.10",

@@ -1,5 +1,4 @@
-import { chatModel, isMock, type Usage } from "../llm/client";
-import { mockReply } from "../llm/mock";
+import { chatModel, type Usage } from "../llm/client";
 import { promptFor } from "../llm/prompts";
 import { contextBlock } from "../pipeline/context";
 import type { AssessmentState } from "./types";
@@ -29,9 +28,20 @@ export function sanitizeReply(text: string, allowedNumbers: string[] = []): stri
   return out.trim();
 }
 
+const SAFE_REPLIES = {
+  EN: {
+    high: "I'm really glad you told me this. What you're feeling sounds very heavy, and you don't have to carry it alone. A counselor from your campus has been told and may reach out to you. If you're in danger right now, please use the numbers shown on your screen. Can you tell me where you are right now and whether someone is with you?",
+    support: "That sounds really hard, and it makes sense that you feel this way. You don't have to sort it all out tonight. Would you like to tell me a little more about what happened?",
+  },
+  ROMAN_UR: {
+    high: "Shukriya ke aap ne mujhe bataya. Jo aap mehsoos kar rahe hain wo bohat bhaari lagta hai, aur aap ko ye akelay nahi uthana. Aap ke campus ke counselor ko bata diya gaya hai, wo aap se rabta kar sakte hain. Agar abhi aap khatre mein hain to screen par diye gaye numbers par call karein. Kya aap bata sakte hain ke abhi aap kahan hain aur koi aap ke saath hai?",
+    support: "Ye waqai mushkil lag raha hai, aur aisa mehsoos karna bilkul samajh aata hai. Sab kuch aaj raat hi theek karna zaroori nahi. Kya aap thoda aur batana chahenge ke kya hua?",
+  },
+} as const;
+
 /** Used when anything in the pipeline fails (FR06-07). Helplines are shown by the app next to it. */
 export function safeReply(language: AssessmentState["context"]["language"], high: boolean): string {
-  return mockReply(language, high ? "high" : "support");
+  return SAFE_REPLIES[language === "ROMAN_UR" ? "ROMAN_UR" : "EN"][high ? "high" : "support"];
 }
 
 function instructions(s: AssessmentState): string {
@@ -70,15 +80,6 @@ function instructions(s: AssessmentState): string {
 export async function* streamReply(s: AssessmentState, onDone: (raw: string, usage: Usage & { promptVersionId: string | null }) => void): AsyncGenerator<string> {
   const prompt = await promptFor("CONVERSATION");
   const started = Date.now();
-  if (isMock()) {
-    const text = mockReply(s.context.language, s.risk === "HIGH" ? "high" : s.mood?.sentiment === "NEGATIVE" || s.risk === "MEDIUM" ? "support" : "neutral");
-    for (const word of text.split(/(?<= )/)) {
-      await new Promise((r) => setTimeout(r, 12));
-      yield word;
-    }
-    onDone(text, { model: "mock", tokensIn: 0, tokensOut: 0, latencyMs: Date.now() - started, promptVersionId: prompt.id });
-    return;
-  }
   const llm = chatModel("chat", 0.7, true);
   const stream = await llm.stream([
     { role: "system", content: `${prompt.system}\n\n${instructions(s)}` },

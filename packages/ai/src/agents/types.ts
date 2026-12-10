@@ -1,6 +1,6 @@
 import type { AgentName, AgentRunStatus } from "@mindguard/db";
 import type { RiskLevel } from "@mindguard/shared";
-import { isMock, type Usage } from "../llm/client";
+import type { Usage } from "../llm/client";
 import type { CrisisOutput, MoodOutput } from "../llm/schemas";
 import type { StudentContext } from "../pipeline/context";
 import type { KeywordResult } from "./keywords";
@@ -53,7 +53,7 @@ export function runRecord(
     agent,
     pass,
     promptVersionId,
-    model: usage.model ?? (isMock() ? "mock" : null),
+    model: usage.model ?? null,
     output,
     status,
     error,
